@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Finance categories</h2>
+    <a class="btn" href="{% url 'category_create' %}">+ New category</a>
+</div>
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+<table>
+    <tr><th>Name</th><th>Type</th><th>Active</th><th></th></tr>
+    {% for c in categories %}
+    <tr>
+        <td>{{ c.name }}</td>
+        <td>{{ c.get_kind_display }}</td>
+        <td>{{ c.is_active|yesno:"Yes,No" }}</td>
+        <td><a href="{% url 'category_update' c.pk %}">Edit</a></td>
+    </tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'finance_home' %}">&laquo; Back to finance</a></p>
+{% endblock %}

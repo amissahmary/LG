@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Finance{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Finance</h2>
+    <div>
+        <a class="btn" href="{% url 'transaction_create' %}?kind=income">+ Income</a>
+        <a class="btn btn-danger" href="{% url 'transaction_create' %}?kind=expense">+ Expense</a>
+        <a href="{% url 'category_list' %}">Categories</a>
+    </div>
+</div>
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+
+<form method="get" class="card" style="margin:12px 0;">
+    <label>Month <input type="month" name="month" value="{{ month }}"></label>
+    <select name="kind">
+        <option value="">Income and expenses</option>
+        <option value="income" {% if kind == 'income' %}selected{% endif %}>Income only</option>
+        <option value="expense" {% if kind == 'expense' %}selected{% endif %}>Expenses only</option>
+    </select>
+    <select name="category">
+        <option value="">All categories</option>
+        {% for c in categories %}
+        <option value="{{ c.pk }}" {% if category_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }} ({{ c.get_kind_display }})</option>
+        {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a href="{% url 'finance_home' %}">Clear</a>
+</form>
+
+<div class="grid">
+    <div class="stat"><div class="num" style="color:#27ae60;">{{ income|floatformat:2 }}</div><div>Income</div></div>
+    <div class="stat"><div class="num" style="color:#c0392b;">{{ expense|floatformat:2 }}</div><div>Expenses</div></div>
+    <div class="stat"><div class="num">{{ balance|floatformat:2 }}</div><div>Balance</div></div>
+</div>
+<p style="color:#666; font-size:14px;">Totals reflect the filters above.</p>
+
+<table>
+    <tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th><th></th></tr>
+    {% for t in page %}
+    <tr>
+        <td>{{ t.date|date:"j M Y" }}</td>
+        <td>{{ t.get_kind_display }}</td>
+        <td>{{ t.category.name }}</td>
+        <td>{{ t.description|default:"-" }}</td>
+        <td style="color:{% if t.kind == 'income' %}#27ae60{% else %}#c0392b{% endif %};">
+            {% if t.kind == 'expense' %}-{% endif %}{{ t.amount|floatformat:2 }}</td>
+        <td>
+            <a href="{% url 'transaction_update' t.pk %}">Edit</a>
+            {% if 'Admin' in user_roles or 'Pastor' in user_roles %}
+            · <a href="{% url 'transaction_delete' t.pk %}" style="color:#c0392b;">Delete</a>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="6">No transactions found.</td></tr>
+    {% endfor %}
+</table>
+
+<p>
+    {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">&laquo; Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}
+</p>
+{% endblock %}

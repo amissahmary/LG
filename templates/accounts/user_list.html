@@ -14,7 +14,7 @@
         <td>{{ u.get_full_name }}</td>
         <td>{% for g in u.groups.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
         <td>{{ u.is_active|yesno:"Yes,No" }}</td>
-        <td><a href="{% url 'user_edit' u.pk %}">Edit</a></td>
+        <td><a href="{% url 'user_edit' u.pk %}">Edit</a> · <a href="{% url 'user_password' u.pk %}">Set password</a></td>
     </tr>
     {% endfor %}
 </table>

@@ -7,6 +7,9 @@ from announcements.models import Announcement
 from departments.models import Department
 from events.models import Event
 from members.models import Member
+from datetime import date
+from django.db.models import Sum
+from finance.models import Transaction
 
 STAFF = ['Admin', 'Pastor', 'Secretary', 'Department Leader']
 
@@ -34,7 +37,10 @@ def home(request):
         {'label': 'Upcoming events', 'value': upcoming.count(), 'url': 'event_list'},
         {'label': 'System users',   'value': User.objects.filter(is_active=True).count(),
          'url': 'user_list', 'roles': ['Admin']},
+         {'label': 'Income this month','value': Transaction.objects.filter(kind='income', date__gte=today.replace(day=1), date__lte=today).aggregate(t=Sum('amount'))['t'] or 0},
+        {'url': 'finance_home', 'roles': ['Finance', 'Pastor', 'Admin']},
     ]
+    
     mine = user_roles(request)
     stats = [s for s in stats if not s.get('roles') or set(s['roles']) & mine]
 
@@ -43,7 +49,3 @@ def home(request):
         'upcoming_events': upcoming.select_related('department')[:5],
         'announcements': Announcement.visible()[:3],
     })
-
-@role_required('Finance', 'Pastor')
-def finance_test(request):
-    return render(request, 'dashboard/finance_test.html')

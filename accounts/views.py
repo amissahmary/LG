@@ -3,6 +3,8 @@ from django.contrib.auth import get_user_model
 from django.shortcuts import render, redirect, get_object_or_404
 from .decorators import role_required
 from .forms import UserCreateForm, UserEditForm
+from django.contrib.auth.forms import SetPasswordForm
+
 
 User = get_user_model()
 
@@ -30,3 +32,14 @@ def user_edit(request, pk):
         return redirect('user_list')
     return render(request, 'members/member_form.html',
                   {'form': form, 'title': f'Edit {target.username}'})
+
+@role_required('Admin')
+def user_password(request, pk):
+    target = get_object_or_404(User, pk=pk)
+    form = SetPasswordForm(target, request.POST or None)
+    if form.is_valid():
+        form.save()
+        messages.success(request, f'Password changed for {target.username}.')
+        return redirect('user_list')
+    return render(request, 'members/member_form.html',
+                  {'form': form, 'title': f'Set new password for {target.username}'})

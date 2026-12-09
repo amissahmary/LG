@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Attendance report{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Attendance report</h2>
+    <a class="btn" href="?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}&format=csv">Download CSV</a>
+</div>
+
+<form method="get" class="card" style="margin:12px 0;">
+    From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}">
+    To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}">
+    <button class="btn" type="submit">Apply</button>
+</form>
+
+<div class="grid">
+    <div class="stat"><div class="num">{{ event_count }}</div><div>Events</div></div>
+    <div class="stat"><div class="num">{{ average }}</div><div>Average attendance</div></div>
+</div>
+
+<h3>Events</h3>
+<table>
+    <tr><th>Date</th><th>Event</th><th>Department</th><th>Present</th></tr>
+    {% for e in events %}
+    <tr>
+        <td>{{ e.date|date:"j M Y" }}</td>
+        <td><a href="{% url 'event_detail' e.pk %}">{{ e.title }}</a></td>
+        <td>{% if e.department %}{{ e.department.full_name }}{% else %}Everyone{% endif %}</td>
+        <td>{{ e.present }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No events in this period.</td></tr>
+    {% endfor %}
+</table>
+
+<h3>Most regular attendees</h3>
+<table>
+    <tr><th>Name</th><th>Times present</th></tr>
+    {% for m in top %}
+    <tr><td><a href="{% url 'member_detail' m.pk %}">{{ m.full_name }}</a></td><td>{{ m.times }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2">No attendance recorded in this period.</td></tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'reports_home' %}">&laquo; All reports</a></p>
+{% endblock %}

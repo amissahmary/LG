@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Membership report{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Membership report</h2>
+    <a class="btn" href="?format=csv">Download CSV</a>
+</div>
+<div class="grid">
+    <div class="stat"><div class="num">{{ total }}</div><div>Total members</div></div>
+    {% for label, count in by_status.items %}
+    <div class="stat"><div class="num">{{ count }}</div><div>{{ label }}</div></div>
+    {% endfor %}
+</div>
+<div class="grid">
+    {% for label, count in by_gender.items %}
+    <div class="stat"><div class="num">{{ count }}</div><div>{{ label }}</div></div>
+    {% endfor %}
+</div>
+
+<h3>People per department</h3>
+<table>
+    <tr><th>Department</th><th>People</th></tr>
+    {% for d in departments %}
+    <tr><td>{{ d.full_name }}</td><td>{{ d.people }}</td></tr>
+    {% empty %}
+    <tr><td colspan="2">No departments.</td></tr>
+    {% endfor %}
+</table>
+<p><a href="{% url 'reports_home' %}">&laquo; All reports</a></p>
+{% endblock %}

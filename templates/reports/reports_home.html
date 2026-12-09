@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h2>Reports</h2>
+<div class="grid">
+    <a class="stat" href="{% url 'membership_report' %}"><div class="num">👥</div><div>Membership</div></a>
+    <a class="stat" href="{% url 'attendance_report' %}"><div class="num">📋</div><div>Attendance</div></a>
+    {% if 'Finance' in user_roles or 'Pastor' in user_roles or 'Admin' in user_roles %}
+    <a class="stat" href="{% url 'finance_report' %}"><div class="num">💰</div><div>Financial summary</div></a>
+    {% endif %}
+</div>
+{% endblock %}
