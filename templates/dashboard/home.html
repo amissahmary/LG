@@ -7,10 +7,12 @@
 
 <div class="grid">
     {% for s in stats %}
-    <a class="stat" href="{% url s.url %}{{ s.query|default:'' }}">
+    {% if s.url %}
+    <a class="stat" href="{% url s.url %}{{ s.query }}">
         <div class="num">{{ s.value }}</div>
         <div>{{ s.label }}</div>
     </a>
+    {% endif %}
     {% endfor %}
 </div>
 

@@ -1,51 +1,70 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
-from accounts.decorators import role_required
+
 from announcements.models import Announcement
 from departments.models import Department
 from events.models import Event
-from members.models import Member
-from datetime import date
-from django.db.models import Sum
 from finance.models import Transaction
+from members.models import Member
 
 STAFF = ['Admin', 'Pastor', 'Secretary', 'Department Leader']
+FINANCE = ['Finance', 'Pastor', 'Admin']
 
-def user_roles(request):
+
+def get_roles(request):
     roles = set(request.user.groups.values_list('name', flat=True))
     if request.user.is_superuser:
         roles.add('Admin')
     return roles
 
+
+def card(label, value, url, roles=None, query=''):
+    return {
+        'label': label,
+        'value': value,
+        'url': url,
+        'roles': roles,
+        'query': query,
+    }
+
+
 @login_required
 def home(request):
     User = get_user_model()
     today = timezone.localdate()
-    upcoming = Event.objects.filter(date__gte=today).order_by('date', 'start_time')
+    upcoming = Event.objects.filter(date__gte=today)
 
-    stats = [
-        {'label': 'Total members',  'value': Member.objects.count(),
-         'url': 'member_list', 'roles': STAFF},
-        {'label': 'Active members', 'value': Member.objects.filter(status='active').count(),
-         'url': 'member_list', 'query': '?status=active', 'roles': STAFF},
-        {'label': 'Visitors',       'value': Member.objects.filter(status='visitor').count(),
-         'url': 'member_list', 'query': '?status=visitor', 'roles': STAFF},
-        {'label': 'Departments',    'value': Department.objects.filter(is_active=True).count(),
-         'url': 'department_list', 'roles': STAFF},
-        {'label': 'Upcoming events', 'value': upcoming.count(), 'url': 'event_list'},
-        {'label': 'System users',   'value': User.objects.filter(is_active=True).count(),
-         'url': 'user_list', 'roles': ['Admin']},
-         {'label': 'Income this month','value': Transaction.objects.filter(kind='income', date__gte=today.replace(day=1), date__lte=today).aggregate(t=Sum('amount'))['t'] or 0},
-        {'url': 'finance_home', 'roles': ['Finance', 'Pastor', 'Admin']},
+    income_qs = Transaction.objects.filter(
+        kind='income',
+        date__gte=today.replace(day=1),
+        date__lte=today,
+    )
+    income_total = income_qs.aggregate(t=Sum('amount'))['t'] or 0
+
+    cards = [
+        card('Total members', Member.objects.count(),
+             'member_list', STAFF),
+        card('Active members', Member.objects.filter(status='active').count(),
+             'member_list', STAFF, '?status=active'),
+        card('Visitors', Member.objects.filter(status='visitor').count(),
+             'member_list', STAFF, '?status=visitor'),
+        card('Departments', Department.objects.filter(is_active=True).count(),
+             'department_list', STAFF),
+        card('Upcoming events', upcoming.count(), 'event_list'),
+        card('Income this month', income_total, 'finance_home', FINANCE),
+        card('System users', User.objects.filter(is_active=True).count(),
+             'user_list', ['Admin']),
     ]
-    
-    mine = user_roles(request)
-    stats = [s for s in stats if not s.get('roles') or set(s['roles']) & mine]
+
+    mine = get_roles(request)
+    stats = [c for c in cards if not c['roles'] or set(c['roles']) & mine]
 
     return render(request, 'dashboard/home.html', {
         'stats': stats,
-        'upcoming_events': upcoming.select_related('department')[:5],
+        'upcoming_events': (upcoming.select_related('department')
+                            .order_by('date', 'start_time')[:5]),
         'announcements': Announcement.visible()[:3],
     })
