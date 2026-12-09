@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Announcements</h2>
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'announcement_create' %}">+ New announcement</a>
+    {% endif %}
+</div>
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+
+{% for a in announcements %}
+<div class="card" style="margin-bottom:12px;">
+    <h3 style="margin-top:0;">{{ a.title }}
+        {% if not a.is_published %}<small style="color:#c0392b;">(Draft)</small>{% endif %}
+        {% if a.is_expired %}<small style="color:#888;">(Expired)</small>{% endif %}
+    </h3>
+    <p style="color:#666; font-size:14px;">
+        {{ a.created_at|date:"j M Y" }}
+        {% if a.created_by %}· {{ a.created_by.get_full_name|default:a.created_by.username }}{% endif %}
+        · {% if a.department %}{{ a.department.full_name }}{% else %}Everyone{% endif %}
+    </p>
+    <p>{{ a.body|linebreaksbr }}</p>
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a href="{% url 'announcement_update' a.pk %}">Edit</a> ·
+    <a href="{% url 'announcement_delete' a.pk %}" style="color:#c0392b;">Delete</a>
+    {% endif %}
+</div>
+{% empty %}
+<div class="card">No announcements right now.</div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Members{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Members ({{ page.paginator.count }})</h2>
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'member_create' %}">+ Register member</a>
+    {% endif %}
+</div>
+
+<form method="get" class="card" style="margin:12px 0;">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search name, phone, email">
+    <select name="status">
+        <option value="">All statuses</option>
+        {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+    </select>
+    <select name="gender">
+        <option value="">All genders</option>
+        <option value="M" {% if gender == 'M' %}selected{% endif %}>Male</option>
+        <option value="F" {% if gender == 'F' %}selected{% endif %}>Female</option>
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a href="{% url 'member_list' %}">Clear</a>
+</form>
+
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+
+<table>
+    <tr><th>Name</th><th>Phone</th><th>Status</th><th>Joined</th></tr>
+    {% for m in page %}
+    <tr>
+        <td><a href="{% url 'member_detail' m.pk %}">{{ m.full_name }}</a></td>
+        <td>{{ m.phone }}</td>
+        <td>{{ m.get_status_display }}</td>
+        <td>{{ m.date_joined }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No members found.</td></tr>
+    {% endfor %}
+</table>
+
+<p>
+    {% if page.has_previous %}<a href="?{{ querystring }}&page={{ page.previous_page_number }}">&laquo; Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?{{ querystring }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}
+</p>
+{% endblock %}

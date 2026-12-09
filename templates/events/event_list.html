@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Events{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Events</h2>
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'event_create' %}">+ Schedule event</a>
+    {% endif %}
+</div>
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+
+<p>
+    <a href="?when=upcoming">{% if when == 'upcoming' %}<strong>Upcoming</strong>{% else %}Upcoming{% endif %}</a> |
+    <a href="?when=past">{% if when == 'past' %}<strong>Past</strong>{% else %}Past{% endif %}</a>
+</p>
+
+<table>
+    <tr><th>Date</th><th>Event</th><th>Type</th><th>Time</th><th>Department</th></tr>
+    {% for e in page %}
+    <tr>
+        <td>{{ e.date|date:"D, j M Y" }}</td>
+        <td><a href="{% url 'event_detail' e.pk %}">{{ e.title }}</a></td>
+        <td>{{ e.get_event_type_display }}</td>
+        <td>{% if e.start_time %}{{ e.start_time|time:"g:i A" }}{% else %}-{% endif %}</td>
+        <td>{% if e.department %}{{ e.department.full_name }}{% else %}Everyone{% endif %}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5">No {{ when }} events.</td></tr>
+    {% endfor %}
+</table>
+
+<p>
+    {% if page.has_previous %}<a href="?when={{ when }}&page={{ page.previous_page_number }}">&laquo; Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?when={{ when }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}
+</p>
+{% endblock %}

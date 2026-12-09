@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Attendance history{% endblock %}
+{% block content %}
+<h2>Attendance history</h2>
+
+<form method="get" class="card" style="margin:12px 0;">
+    <select name="department">
+        <option value="">All events</option>
+        {% for d in departments %}
+        <option value="{{ d.pk }}" {% if department_id == d.pk|stringformat:"s" %}selected{% endif %}>{{ d.full_name }}</option>
+        {% endfor %}
+    </select>
+    <button class="btn" type="submit">Filter</button>
+    <a href="{% url 'attendance_history' %}">Clear</a>
+</form>
+
+<table>
+    <tr><th>Date</th><th>Event</th><th>Department</th><th>Present</th></tr>
+    {% for e in page %}
+    <tr>
+        <td>{{ e.date|date:"j M Y" }}</td>
+        <td><a href="{% url 'event_detail' e.pk %}">{{ e.title }}</a></td>
+        <td>{% if e.department %}{{ e.department.full_name }}{% else %}Everyone{% endif %}</td>
+        <td>{{ e.present }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No past events yet.</td></tr>
+    {% endfor %}
+</table>
+
+<p>
+    {% if page.has_previous %}<a href="?department={{ department_id }}&page={{ page.previous_page_number }}">&laquo; Previous</a>{% endif %}
+    Page {{ page.number }} of {{ page.paginator.num_pages }}
+    {% if page.has_next %}<a href="?department={{ department_id }}&page={{ page.next_page_number }}">Next &raquo;</a>{% endif %}
+</p>
+{% endblock %}

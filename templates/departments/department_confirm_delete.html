@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="card">
+    <h2>Delete {{ department.full_name }}?</h2>
+    <p>This removes the department and its membership list. The members themselves are not deleted.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button class="btn btn-danger" type="submit">Yes, delete</button>
+        <a href="{% url 'department_detail' department.pk %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

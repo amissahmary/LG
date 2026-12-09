@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="card">
+    <h2>Attendance: {{ event.title }}</h2>
+    <p>{{ event.date|date:"j F Y" }} · {% if event.department %}{{ event.department.full_name }} members{% else %}All members{% endif %}</p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    <p>
+        <button type="button" class="btn" onclick="setAll(true)">Select all</button>
+        <button type="button" class="btn" onclick="setAll(false)">Clear all</button>
+    </p>
+    <table>
+        <tr><th>Present</th><th>Name</th><th>Status</th></tr>
+        {% for m in members %}
+        <tr>
+            <td><input type="checkbox" name="present" value="{{ m.pk }}" id="m{{ m.pk }}"
+                       {% if m.pk in present_ids %}checked{% endif %}></td>
+            <td><label for="m{{ m.pk }}">{{ m.full_name }}</label></td>
+            <td>{{ m.get_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">No members to list. Add people to the department first.</td></tr>
+        {% endfor %}
+    </table>
+    <p>
+        <button class="btn" type="submit">Save attendance</button>
+        <a href="{% url 'event_detail' event.pk %}">Cancel</a>
+    </p>
+</form>
+
+<script>
+function setAll(value) {
+    document.querySelectorAll('input[name="present"]').forEach(function (c) { c.checked = value; });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <h2>{{ event.title }}</h2>
+    <p><strong>Date:</strong> {{ event.date|date:"l, j F Y" }}
+        {% if event.start_time %}at {{ event.start_time|time:"g:i A" }}{% if event.end_time %} to {{ event.end_time|time:"g:i A" }}{% endif %}{% endif %}</p>
+    <p><strong>Type:</strong> {{ event.get_event_type_display }}</p>
+    <p><strong>Location:</strong> {{ event.location|default:"-" }}</p>
+    <p><strong>For:</strong> {% if event.department %}{{ event.department.full_name }}{% else %}Everyone{% endif %}</p>
+    <p>{{ event.description|linebreaksbr }}</p>
+
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles or 'Department Leader' in user_roles %}
+    <a class="btn" href="{% url 'take_attendance' event.pk %}">Take / edit attendance</a>
+    {% endif %}
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'event_update' event.pk %}">Edit</a>
+    {% endif %}
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles %}
+    <a class="btn btn-danger" href="{% url 'event_delete' event.pk %}">Delete</a>
+    {% endif %}
+    <a href="{% url 'event_list' %}">Back to events</a>
+</div>
+
+{% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles or 'Department Leader' in user_roles %}
+<h3>Present ({{ present_count }})</h3>
+<table>
+    <tr><th>Name</th><th>Phone</th></tr>
+    {% for a in attendees %}
+    <tr>
+        <td><a href="{% url 'member_detail' a.member.pk %}">{{ a.member }}</a></td>
+        <td>{{ a.member.phone|default:"-" }}</td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="2">No attendance recorded yet.</td></tr>
+    {% endfor %}
+</table>
+{% endif %}
+{% endblock %}

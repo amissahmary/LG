@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}{{ department }}{% endblock %}
+{% block content %}
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <h2>{{ department.full_name }}</h2>
+    <p>{{ department.description|default:"No description." }}</p>
+    <p><strong>Status:</strong> {{ department.is_active|yesno:"Active,Inactive" }}</p>
+    {% if department.parent %}
+    <p><strong>Part of:</strong> <a href="{% url 'department_detail' department.parent.pk %}">{{ department.parent }}</a></p>
+    {% endif %}
+
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'add_member' department.pk %}">+ Add member</a>
+    {% if not department.parent %}
+    <a class="btn" href="{% url 'department_create' %}?parent={{ department.pk }}">+ Add sub-department</a>
+    {% endif %}
+    <a class="btn" href="{% url 'department_update' department.pk %}">Edit</a>
+    {% endif %}
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles %}
+    <a class="btn btn-danger" href="{% url 'department_delete' department.pk %}">Delete</a>
+    {% endif %}
+    <a href="{% url 'department_list' %}">Back to list</a>
+</div>
+
+{% if subdepartments %}
+<h3>Sub-departments</h3>
+<table>
+    <tr><th>Name</th><th>Leader(s)</th><th>People</th></tr>
+    {% for s in subdepartments %}
+    <tr>
+        <td><a href="{% url 'department_detail' s.pk %}">{{ s.name }}</a></td>
+        <td>{% for l in s.leaders %}{{ l.member }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+        <td>{{ s.memberships.count }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% endif %}
+
+<h3>People ({{ memberships.count }})</h3>
+<table>
+    <tr><th>Name</th><th>Role</th><th>Phone</th><th></th></tr>
+    {% for ms in memberships %}
+    <tr>
+        <td><a href="{% url 'member_detail' ms.member.pk %}">{{ ms.member }}</a></td>
+        <td>{{ ms.get_role_display }}</td>
+        <td>{{ ms.member.phone|default:"-" }}</td>
+        <td>
+            {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+            <a href="{% url 'change_role' ms.pk %}">Change role</a>
+            <form method="post" action="{% url 'remove_member' ms.pk %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="color:#c0392b; cursor:pointer; background:none; border:none;">Remove</button>
+            </form>
+            {% endif %}
+        </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="4">No one in this department yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}

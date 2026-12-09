@@ -1,6 +1,45 @@
 {% extends 'base.html' %}
-{% block title %} Home Page {% endblock %}
+{% block title %}Dashboard{% endblock %}
 {% block content %}
-<h2>Dashboard</h2>
-<p>You have successfully logged in.</p>
+<div class="card">
+    <h2>Welcome, {{ user.get_full_name|default:user.username }}</h2>
+</div>
+
+<div class="grid">
+    {% for s in stats %}
+    <a class="stat" href="{% url s.url %}{{ s.query|default:'' }}">
+        <div class="num">{{ s.value }}</div>
+        <div>{{ s.label }}</div>
+    </a>
+    {% endfor %}
+</div>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items:start;">
+    <div class="card">
+        <h3 style="margin-top:0;">Upcoming events</h3>
+        {% for e in upcoming_events %}
+        <p>
+            <a href="{% url 'event_detail' e.pk %}"><strong>{{ e.title }}</strong></a><br>
+            <small>{{ e.date|date:"D, j M" }}{% if e.start_time %} · {{ e.start_time|time:"g:i A" }}{% endif %}</small>
+        </p>
+        {% empty %}
+        <p>No upcoming events.</p>
+        {% endfor %}
+        <a href="{% url 'event_list' %}">All events &raquo;</a>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-top:0;">Latest announcements</h3>
+        {% for a in announcements %}
+        <p>
+            <strong>{{ a.title }}</strong><br>
+            <small>{{ a.created_at|date:"j M Y" }}</small><br>
+            {{ a.body|truncatewords:20 }}
+        </p>
+        {% empty %}
+        <p>No announcements.</p>
+        {% endfor %}
+        <a href="{% url 'announcement_list' %}">All announcements &raquo;</a>
+    </div>
+</div>
 {% endblock %}

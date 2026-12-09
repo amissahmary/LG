@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}{{ member }}{% endblock %}
+{% block content %}
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+<div class="card">
+    <h2>{{ member }}</h2>
+    <p><strong>Gender:</strong> {{ member.get_gender_display }}</p>
+    <p><strong>Date of birth:</strong> {{ member.date_of_birth|default:"-" }}</p>
+    <p><strong>Phone:</strong> {{ member.phone|default:"-" }}</p>
+    <p><strong>Email:</strong> {{ member.email|default:"-" }}</p>
+    <p><strong>Address:</strong> {{ member.address|default:"-" }}</p>
+    <p><strong>Joined:</strong> {{ member.date_joined }}</p>
+    <p><strong>Status:</strong> {{ member.get_status_display }}</p>
+    <p><strong>Notes:</strong> {{ member.notes|default:"-" }}</p>
+    <p><strong>Departments:</strong>
+        {% for ms in member.memberships.all %}
+        <a href="{% url 'department_detail' ms.department.pk %}">{{ ms.department.full_name }}</a> ({{
+        ms.get_role_display }}){% if not forloop.last %}, {% endif %}
+        {% empty %}-{% endfor %}
+    </p>
+
+    <p><strong>Attendance:</strong> {{ member.attendances.count }} event(s) attended</p>
+    <ul>
+        {% for a in member.attendances.all|slice:":5" %}
+        <li><a href="{% url 'event_detail' a.event.pk %}">{{ a.event.title }}</a> ({{ a.event.date|date:"j M Y" }})</li>
+        {% endfor %}
+    </ul>
+
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'member_update' member.pk %}">Edit</a>
+    {% endif %}
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles %}
+    <a class="btn btn-danger" href="{% url 'member_delete' member.pk %}">Delete</a>
+    {% endif %}
+    <a href="{% url 'member_list' %}">Back to list</a>
+</div>
+{% endblock %}

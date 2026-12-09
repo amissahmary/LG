@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Departments{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center;">
+    <h2>Departments</h2>
+    {% if 'Admin' in user_roles or 'Pastor' in user_roles or 'Secretary' in user_roles %}
+    <a class="btn" href="{% url 'department_create' %}">+ Create department</a>
+    {% endif %}
+</div>
+{% if messages %}{% for m in messages %}<div class="msg">{{ m }}</div>{% endfor %}{% endif %}
+<table>
+    <tr><th>Department</th><th>Leader(s)</th><th>People</th><th>Active</th></tr>
+    {% for d in departments %}
+    <tr>
+        <td><a href="{% url 'department_detail' d.pk %}"><strong>{{ d.name }}</strong></a></td>
+        <td>{% for l in d.leaders %}{{ l.member }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+        <td>{{ d.memberships.count }}</td>
+        <td>{{ d.is_active|yesno:"Yes,No" }}</td>
+    </tr>
+    {% for s in d.subdepartments.all %}
+    <tr>
+        <td style="padding-left:32px;">↳ <a href="{% url 'department_detail' s.pk %}">{{ s.name }}</a></td>
+        <td>{% for l in s.leaders %}{{ l.member }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+        <td>{{ s.memberships.count }}</td>
+        <td>{{ s.is_active|yesno:"Yes,No" }}</td>
+    </tr>
+    {% endfor %}
+    {% empty %}
+    <tr><td colspan="4">No departments yet.</td></tr>
+    {% endfor %}
+</table>
+{% endblock %}
